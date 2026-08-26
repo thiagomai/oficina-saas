@@ -39,3 +39,5 @@ check_*.php
 analyze_*.php
 inspect_*.php
 *.bat
+*.py
+*.php.bak*
