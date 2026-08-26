@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Sync · Altacomerce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080e1a;--surface:#0d1526;--card:#111d35;--card2:#152040;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#e2e8f0;--muted:#64748b;--muted2:#94a3b8;
+  --blue:#3b82f6;--blue2:#1d4ed8;--green:#10b981;--green2:#059669;
+  --red:#ef4444;--red2:#dc2626;--yellow:#f59e0b;--purple:#8b5cf6;
+  --cyan:#06b6d4;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ─── LAYOUT ─── */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100}
+.main{margin-left:220px;flex:1;padding:28px 32px;max-width:1400px}
+
+/* ─── SIDEBAR ─── */
+.logo{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--blue),var(--blue2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;box-shadow:0 0 20px rgba(59,130,246,.35)}
+.logo-title{font-size:14px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.nav{padding:16px 12px;flex:1;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted2);transition:all .15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.nav-item.active{background:rgba(59,130,246,.15);color:var(--blue);font-weight:600}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.nav-divider{height:1px;background:var(--border);margin:8px 0}
+.sidebar-status{padding:16px 20px;border-top:1px solid var(--border)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.8)}}
+.status-text{font-size:12px;color:var(--muted2)}
+
+/* ─── HEADER ─── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.page-title{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.page-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.header-actions{display:flex;gap:10px;align-items:center}
+.server-info{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:8px}
+
+/* ─── PERÍODO TABS ─── */
+.period-bar{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:24px;width:fit-content}
+.period-btn{padding:7px 18px;border-radius:9px;border:none;background:none;color:var(--muted2);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif}
+.period-btn.active{background:var(--blue);color:#fff;box-shadow:0 2px 12px rgba(59,130,246,.4)}
+.period-btn:hover:not(.active){background:rgba(255,255,255,.06);color:var(--text)}
+
+/* ─── CARDS ─── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi-card:hover{border-color:var(--border2)}
+.kpi-card::before{content:'';position:absolute;inset:0;border-radius:16px;opacity:.06;pointer-events:none}
+.kpi-card.blue::before{background:var(--blue)}
+.kpi-card.green::before{background:var(--green)}
+.kpi-card.yellow::before{background:var(--yellow)}
+.kpi-card.purple::before{background:var(--purple)}
+.kpi-card.red::before{background:var(--red)}
+.kpi-card.cyan::before{background:var(--cyan)}
+.kpi-icon{font-size:22px;margin-bottom:12px}
+.kpi-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.kpi-value{font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1}
+.kpi-value.blue{color:var(--blue)}
+.kpi-value.green{color:var(--green)}
+.kpi-value.yellow{color:var(--yellow)}
+.kpi-value.purple{color:var(--purple)}
+.kpi-value.red{color:var(--red)}
+.kpi-value.cyan{color:var(--cyan)}
+.kpi-sub{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ─── PAINELS ─── */
+.row{display:grid;gap:16px;margin-bottom:16px}
+.row-2{grid-template-columns:1fr 1fr}
+.row-3{grid-template-columns:2fr 1fr}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.panel-title{font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.panel-body{padding:20px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-yellow{background:rgba(245,158,11,.15);color:var(--yellow)}
+.badge-blue{background:rgba(59,130,246,.15);color:var(--blue)}
+.badge-muted{background:rgba(100,116,139,.15);color:var(--muted2)}
+
+/* ─── TABELA ─── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.025)}
+.cod-ven{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--blue)}
+.ts{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted2)}
+.sent-count{font-weight:700;color:var(--green)}
+.err-text{font-size:11px;color:var(--red);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ─── TERMINAL LOG ─── */
+.log-terminal{background:#000;border-radius:12px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;height:320px;overflow-y:auto;color:#4ade80;word-break:break-all}
+.log-terminal .log-err{color:var(--red)}
+.log-terminal .log-warn{color:var(--yellow)}
+.log-terminal .log-ok{color:var(--green)}
+.log-terminal .log-info{color:#94a3b8}
+.log-count{font-size:12px;color:var(--muted);margin-top:8px;text-align:right}
+
+/* ─── BOTÕES ─── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;text-decoration:none;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 2px 12px rgba(59,130,246,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(59,130,246,.45)}
+.btn-primary:active{transform:translateY(0)}
+.btn-success{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;box-shadow:0 2px 12px rgba(16,185,129,.3)}
+.btn-success:hover{transform:translateY(-1px)}
+.btn-danger{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff}
+.btn-danger:hover{opacity:.85}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none !important}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── SYNC STATUS BANNER ─── */
+.sync-banner{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-bottom:20px;gap:16px}
+.sync-info{display:flex;flex-direction:column;gap:4px}
+.sync-label{font-size:12px;color:var(--muted);font-weight:500}
+.sync-val{font-size:14px;font-weight:700;color:#fff;font-family:'JetBrains Mono',monospace}
+.sync-divider{width:1px;height:40px;background:var(--border)}
+.sync-actions{display:flex;gap:8px;align-items:center}
+#syncStatus{font-size:12px;color:var(--muted2);font-style:italic}
+
+/* ─── CONFIG FORM ─── */
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:12px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px}
+.form-input{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;transition:border-color .15s;width:100%}
+.form-input:focus{outline:none;border-color:var(--blue)}
+.form-full{grid-column:1/-1}
+.config-save{margin-top:20px;display:flex;gap:10px;align-items:center}
+#configMsg{font-size:13px;color:var(--green)}
+
+/* ─── RESET MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:32px;max-width:440px;width:100%;transform:scale(.95);transition:transform .2s}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal h3{font-size:18px;font-weight:800;color:#fff;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--muted2);margin-bottom:20px;line-height:1.6}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.reset-cod{width:100%;margin-bottom:16px}
+
+/* ── PAUSE ── */
+.pause-banner{display:none;align-items:center;justify-content:space-between;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:14px;padding:14px 20px;margin-bottom:20px;gap:16px}
+.pause-banner.visible{display:flex}
+.pause-icon{font-size:24px;animation:pulse-pause 1.5s ease-in-out infinite}
+@keyframes pulse-pause{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.pause-info{flex:1}
+.pause-title{font-size:14px;font-weight:700;color:var(--yellow)}
+.pause-detail{font-size:12px;color:var(--muted2);margin-top:3px}
+.pause-countdown{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:800;color:var(--yellow);min-width:80px;text-align:right}
+.btn-yellow{background:linear-gradient(135deg,var(--yellow),#d97706);color:#000;font-weight:700}
+.btn-yellow:hover{opacity:.85}
+
+/* ── PAUSE MODAL TABS ── */
+.pause-tabs{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:20px}
+.pause-tab{flex:1;padding:8px;border-radius:8px;border:none;background:none;color:var(--muted2);font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;text-align:center}
+.pause-tab.active{background:var(--yellow);color:#000}
+.pause-tab-content{display:none}
+.pause-tab-content.active{display:block}
+.duration-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.dur-btn{padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;text-align:center}
+.dur-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+.dur-btn.selected{background:rgba(245,158,11,.2);border-color:var(--yellow);color:var(--yellow)}
+.custom-dur{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.custom-dur input{flex:1}
+.custom-dur span{font-size:13px;color:var(--muted2);white-space:nowrap}
+
+/* ─── EMPTY ─── */
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:12px;display:block}
+.empty-text{font-size:14px}
+
+/* ─── VIEW SECTIONS ─── */
+.view{display:none}
+.view.active{display:block}
+
+/* ─── TOAST ─── */
+.toast-wrap{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:9999}
+.toast{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:12px 18px;font-size:13px;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,.4);animation:toast-in .25s ease;display:flex;align-items:center;gap:8px;max-width:340px}
+.toast.green{border-left:3px solid var(--green)}
+.toast.red{border-left:3px solid var(--red)}
+.toast.blue{border-left:3px solid var(--blue)}
+@keyframes toast-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ─── AUTO-REFRESH INDICATOR ─── */
+.refresh-ring{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--blue);animation:spin 1.5s linear infinite;display:none}
+.refresh-ring.active{display:block}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding:16px}
+  .row-2,.row-3{grid-template-columns:1fr}
+  .cards-grid{grid-template-columns:repeat(2,1fr)}
+  .config-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🔧</div>
+    <div class="logo-title">Altacomerce Sync</div>
+    <div class="logo-sub">Painel Local v2.1</div>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="showView('os')" id="nav-os">
+      <span class="icon">📤</span> OS Enviadas
+    </button>
+    <button class="nav-item" onclick="showView('os-recebidas')" id="nav-os-recebidas">
+      <span class="icon">📥</span> OS Recebidas
+    </button>
+    <button class="nav-item" onclick="showView('logs')" id="nav-logs">
+      <span class="icon">🖥️</span> Logs
+    </button>
+    <div class="nav-divider"></div>
+    <button class="nav-item" onclick="showView('config')" id="nav-config">
+      <span class="icon">⚙️</span> Configurações
+    </button>
+  </nav>
+  <div class="sidebar-status">
+    <span class="status-dot"></span>
+    <span class="status-text">Servidor online · porta 8002</span>
+    <div style="margin-top:6px;font-size:11px;color:var(--muted)" id="sidebarTime">—</div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+<!-- ─── VIEW: DASHBOARD ─── -->
+<div class="view active" id="view-dashboard">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub" id="headerSub">Carregando...</div>
+    </div>
+    <div class="header-actions">
+      <div class="refresh-ring" id="refreshRing"></div>
+      <div class="server-info" id="serverInfo">–</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadStatus()">↻ Atualizar</button>
+    </div>
+  </div>
+
+  <!-- PERÍODO -->
+  <div class="period-bar">
+    <button class="period-btn active" onclick="setPeriod('today')" id="p-today">Hoje</button>
+    <button class="period-btn" onclick="setPeriod('week')" id="p-week">7 dias</button>
+    <button class="period-btn" onclick="setPeriod('month')" id="p-month">Este mês</button>
+    <button class="period-btn" onclick="setPeriod('all')" id="p-all">Tudo</button>
+  </div>
+
+  <!-- SYNC BANNER -->
+  <div class="sync-banner">
+    <div class="sync-info">
+      <span class="sync-label">Última sincronização</span>
+      <span class="sync-val" id="lastSyncVal">–</span>
+    </div>
+    <div class="sync-divider"></div>
+    <div class="sync-info">
+      <span class="sync-label">Última OS enviada (COD)</span>
+      <span class="sync-val" id="lastCodVal">–</span>
+    </div>
+    <div class="sync-divider"></div>
+    <div class="sync-info">
+      <span class="sync-label">Status do agente</span>
+      <span id="agentStatus">–</span>
+    </div>
+    <div class="sync-actions">
+      <span id="syncStatus"></span>
+      <button class="btn btn-success" id="btnSync" onclick="forcSync()">
+        <span id="syncIcon">⚡</span> Forçar Sync
+      </button>
+      <button class="btn btn-yellow" id="btnPause" onclick="openPauseModal()">
+        ⏸ Pausar
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="openResetModal()">🔄 Resetar</button>
+    </div>
+  </div>
+
+  <!-- PAUSE BANNER -->
+  <div class="pause-banner" id="pauseBanner">
+    <span class="pause-icon">⏸</span>
+    <div class="pause-info">
+      <div class="pause-title" id="pauseTitle">Sincronização Pausada</div>
+      <div class="pause-detail" id="pauseDetail">–</div>
+    </div>
+    <div class="pause-countdown" id="pauseCountdown"></div>
+    <button class="btn btn-success btn-sm" onclick="resumeSync()">▶ Retomar</button>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="cards-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-icon">📤</div>
+      <div class="kpi-label" id="kpiPeriodLabel">OS Enviadas Hoje</div>
+      <div class="kpi-value blue" id="kpiPeriod">–</div>
+      <div class="kpi-sub" id="kpiPeriodSub">ordens de serviço</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">📅</div>
+      <div class="kpi-label">Este Mês</div>
+      <div class="kpi-value green" id="kpiMonth">–</div>
+      <div class="kpi-sub">OS no mês atual</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-label">Total Geral</div>
+      <div class="kpi-value purple" id="kpiTotal">–</div>
+      <div class="kpi-sub">desde o início</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Erros</div>
+      <div class="kpi-value red" id="kpiErrors">–</div>
+      <div class="kpi-sub">falhas no histórico</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-icon">🕐</div>
+      <div class="kpi-label">Na Semana</div>
+      <div class="kpi-value cyan" id="kpiWeek">–</div>
+      <div class="kpi-sub">últimos 7 dias</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-icon">🌐</div>
+      <div class="kpi-label">Acesso em Rede</div>
+      <div class="kpi-value yellow" style="font-size:20px;letter-spacing:0" id="kpiHost">–</div>
+      <div class="kpi-sub" id="kpiIP">–</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="row row-3">
+    <!-- Atividades de Sincronização (Envios/Recebidos) -->
+    <div class="panel">
+      <div class="panel-header" style="padding:0 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border);">
+        <div style="display:flex; gap:16px;">
+          <button class="panel-tab active" onclick="setDashboardTab('enviadas')" id="dash-tab-enviadas" style="background:none; border:none; border-bottom:2px solid var(--blue); color:#fff; padding:16px 4px; font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; outline:none; transition:all 0.15s;">
+            📤 Envios (Local → Web)
+          </button>
+          <button class="panel-tab" onclick="setDashboardTab('recebidas')" id="dash-tab-recebidas" style="background:none; border:none; border-bottom:2px solid transparent; color:var(--muted2); padding:16px 4px; font-weight:600; font-size:13px; cursor:pointer; font-family:inherit; outline:none; transition:all 0.15s;">
+            📥 Importações (Web → Local)
+          </button>
+        </div>
+        <span class="badge badge-blue" id="activityCount">0</span>
+      </div>
+      
+      <!-- Content for Envios -->
+      <div id="dash-content-enviadas" class="dash-tab-content">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data/Hora</th>
+                <th>OS Enviadas</th>
+                <th>Último COD</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentBody">
+              <tr><td colspan="4"><div class="empty"><span class="empty-icon">📤</span><div class="empty-text">Nenhum envio registrado</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Content for Recebidos -->
+      <div id="dash-content-recebidas" class="dash-tab-content" style="display:none;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data/Hora</th>
+                <th>Placa</th>
+                <th>Cliente</th>
+                <th>COD_VEN local</th>
+              </tr>
+            </thead>
+            <tbody id="downloadBody">
+              <tr><td colspan="4"><div class="empty"><span class="empty-icon">📥</span><div class="empty-text">Nenhuma OS importada da Web registrada</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Erros Recentes -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🔴 Últimos Erros</div>
+        <span class="badge badge-red" id="errCount">0</span>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div id="errList" style="padding:12px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── VIEW: OS ENVIADAS ─── -->
+<div class="view" id="view-os">
+  <div class="page-header">
+    <div>
+      <div class="page-title">OS Enviadas</div>
+      <div class="page-sub">Histórico detalhado de envios ao servidor</div>
+    </div>
+    <div class="header-actions">
+      <select class="form-input" id="osFilter" onchange="renderOS()" style="width:160px">
+        <option value="today">Hoje</option>
+        <option value="week">Últimos 7 dias</option>
+        <option value="month">Este mês</option>
+        <option value="all">Tudo</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">📋 Histórico de Envios</div>
+      <span class="badge badge-blue" id="osCount">–</span>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>OS Enviadas</th>
+              <th>Último COD_VEN</th>
+              <th>Status</th>
+              <th>Detalhe</th>
+            </tr>
+          </thead>
+          <tbody id="osBody">
+            <tr><td colspan="5"><div class="empty"><span class="empty-icon">⏳</span><div class="empty-text">Carregando...</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── VIEW: OS RECEBIDAS ─── -->
+<div class="view" id="view-os-recebidas">
+  <div class="page-header">
+    <div>
+      <div class="page-title">OS Recebidas</div>
+      <div class="page-sub">Histórico detalhado de ordens de serviço recebidas da Web (Entrada Rápida)</div>
+    </div>
+    <div class="header-actions">
+      <select class="form-input" id="osRecebidasFilter" onchange="renderOSRecebidas()" style="width:160px">
+        <option value="today">Hoje</option>
+        <option value="week">Últimos 7 dias</option>
+        <option value="month">Este mês</option>
+        <option value="all">Tudo</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">📥 Histórico de Importações</div>
+      <span class="badge badge-green" id="osRecebidasBadge">–</span>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>Placa</th>
+              <th>Cliente</th>
+              <th>COD_VEN Gerado (Local)</th>
+            </tr>
+          </thead>
+          <tbody id="osRecebidasBody">
+            <tr><td colspan="4"><div class="empty"><span class="empty-icon">📥</span><div class="empty-text">Nenhuma OS recebida no período selecionado</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── VIEW: LOGS ─── -->
+<div class="view" id="view-logs">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Logs do Sistema</div>
+      <div class="page-sub">Saída em tempo real do agente de sincronização</div>
+    </div>
+    <div class="header-actions">
+      <select class="form-input" id="logLines" onchange="loadLogs()" style="width:130px">
+        <option value="100">Últimas 100</option>
+        <option value="300">Últimas 300</option>
+        <option value="500">Últimas 500</option>
+        <option value="1000">Últimas 1000</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="loadLogs()">↻ Atualizar</button>
+      <button class="btn btn-ghost btn-sm" onclick="scrollLogsBottom()">⬇ Final</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-body" style="padding:16px">
+      <div class="log-terminal" id="logTerminal">Carregando logs...</div>
+      <div class="log-count" id="logCount"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── VIEW: CONFIG ─── -->
+<div class="view" id="view-config">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Configurações</div>
+      <div class="page-sub">Banco de dados local e conexão com a nuvem</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">⚙️ Parâmetros do Agente</div>
+    </div>
+    <div class="panel-body">
+      <div class="config-grid">
+        <div class="form-group form-full">
+          <label class="form-label">Caminho do Banco Firebird (.FDB)</label>
+          <input class="form-input" id="cfgDbPath" placeholder="C:\ALTACOMERCE\Database\DB_AC.FDB">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Usuário Firebird</label>
+          <input class="form-input" id="cfgDbUser" placeholder="SYSDBA">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Senha Firebird</label>
+          <input class="form-input" type="password" id="cfgDbPass" placeholder="masterkey">
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">URL da API na Nuvem</label>
+          <input class="form-input" id="cfgApiUrl" placeholder="https://clinjeep.tmatecnologia.com/api/sync">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Chave da API</label>
+          <input class="form-input" type="password" id="cfgApiKey" placeholder="api_key...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tenant ID</label>
+          <input class="form-input" type="number" id="cfgTenantId" placeholder="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Intervalo de Sincronização (minutos)</label>
+          <input class="form-input" type="number" id="cfgSyncInterval" placeholder="2" min="0">
+        </div>
+      </div>
+      <div class="config-save">
+        <button class="btn btn-primary" onclick="saveConfig()">💾 Salvar Configurações</button>
+        <span id="configMsg"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acesso em rede -->
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-header">
+      <div class="panel-title">🌐 Acesso pela Rede</div>
+    </div>
+    <div class="panel-body">
+      <p style="font-size:13px;color:var(--muted2);margin-bottom:12px">
+        Qualquer computador na mesma rede pode acessar este painel pelos endereços abaixo:
+      </p>
+      <div id="networkUrls" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- MODAL RESET -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal">
+    <h3>🔄 Resetar Estado do Sync</h3>
+    <p>Isso apaga o histórico de progresso. A próxima execução reenviará OS a partir do COD_VEN informado abaixo.</p>
+    <div class="form-group">
+      <label class="form-label">Reenviar a partir do COD_VEN (0 = tudo)</label>
+      <input class="form-input reset-cod" type="number" id="resetCodVen" value="0" min="0">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeResetModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmReset()">Confirmar Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAUSE -->
+<div class="modal-overlay" id="pauseModal">
+  <div class="modal" style="max-width:480px">
+    <h3>⏸ Pausar Sincronização</h3>
+    <p>Enquanto pausado, o agente não enviará nenhuma OS ao servidor.</p>
+
+    <div class="pause-tabs">
+      <button class="pause-tab active" id="ptab-temp" onclick="switchPauseTab('temp')">⏱ Por tempo</button>
+      <button class="pause-tab" id="ptab-indef" onclick="switchPauseTab('indef')">∞ Indefinidamente</button>
+    </div>
+
+    <!-- Aba: Por tempo -->
+    <div class="pause-tab-content active" id="pcontent-temp">
+      <div class="duration-grid">
+        <button class="dur-btn" onclick="selectDur(this,30)">30 min</button>
+        <button class="dur-btn selected" onclick="selectDur(this,60)">1 hora</button>
+        <button class="dur-btn" onclick="selectDur(this,120)">2 horas</button>
+        <button class="dur-btn" onclick="selectDur(this,240)">4 horas</button>
+        <button class="dur-btn" onclick="selectDur(this,480)">8 horas</button>
+        <button class="dur-btn" onclick="selectDur(this,0)">Outro</button>
+      </div>
+      <div class="custom-dur" id="customDurRow" style="display:none">
+        <input class="form-input" type="number" id="customMinutes" min="1" max="43200" placeholder="Minutos">
+        <span>minutos</span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px">O sync volta automaticamente após o tempo escolhido.</p>
+    </div>
+
+    <!-- Aba: Indefinido -->
+    <div class="pause-tab-content" id="pcontent-indef">
+      <div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:14px;margin-bottom:16px">
+        <p style="font-size:13px;color:var(--yellow);margin:0">⚠️ O sync ficará pausado até você clicar em <strong>Retomar</strong> manualmente.</p>
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="btn btn-ghost" onclick="closePauseModal()">Cancelar</button>
+      <button class="btn btn-yellow" onclick="confirmPause()">⏸ Confirmar Pausa</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+  const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8002' : '';
+  function apiFetch(url, options = {}) {
+    return fetch(API_BASE + url, options);
+  }
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+let statusData = null;
+let currentPeriod = 'today';
+let currentDashboardTab = 'enviadas';
+let autoRefreshTimer = null;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────────────────────────────────────
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'logs') loadLogs();
+  if (name === 'config') loadConfig();
+  if (name === 'os') renderOS();
+  if (name === 'os-recebidas') renderOSRecebidas();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOAD STATUS
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadStatus() {
+  const ring = document.getElementById('refreshRing');
+  ring.classList.add('active');
+  try {
+    const r = await apiFetch('/api/status');
+    statusData = await r.json();
+    renderDashboard();
+    renderOS();
+    renderOSRecebidas();
+  } catch(e) {
+    toast('Erro ao comunicar com o servidor local.', 'red');
+  } finally {
+    ring.classList.remove('active');
+  }
+}
+
+function renderDashboard() {
+  if (!statusData) return;
+  const { state, stats, recent, errors, downloads, hostname, ips, serverTime, syncRunning: running, pause, tenant_name, logo_url } = statusData;
+
+  // Dynamic Logo
+  if (tenant_name) {
+    document.querySelector('.logo-title').textContent = tenant_name;
+  }
+  const logoIcon = document.querySelector('.logo-icon');
+  if (logoIcon) {
+    if (logo_url) {
+      logoIcon.innerHTML = `<img src="${logo_url}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`;
+      logoIcon.style.background = 'none';
+      logoIcon.style.boxShadow = 'none';
+    } else {
+      logoIcon.innerHTML = '🔧';
+      logoIcon.style.background = 'linear-gradient(135deg,var(--blue),var(--blue2))';
+      logoIcon.style.boxShadow = '0 0 20px rgba(59,130,246,.35)';
+    }
+  }
+
+  // Header
+  document.getElementById('headerSub').textContent = `Servidor: ${hostname} · ${serverTime}`;
+  document.getElementById('serverInfo').textContent = `${hostname}:8002`;
+  document.getElementById('sidebarTime').textContent = serverTime;
+
+  // Sync banner
+  document.getElementById('lastSyncVal').textContent = state.last_sync || '–';
+  document.getElementById('lastCodVal').textContent  = '#' + (state.last_cod_ven || '0');
+  document.getElementById('agentStatus').innerHTML   = running
+    ? '<span class="badge badge-yellow">🔄 Sincronizando...</span>'
+    : (pause && pause.paused)
+      ? '<span class="badge badge-yellow">⏸ Pausado</span>'
+      : '<span class="badge badge-green">✅ Aguardando</span>';
+
+  // Pause banner
+  renderPauseState(pause);
+
+  // KPIs
+  const periodMap = { today: stats.todayCount, week: stats.weekCount, month: stats.monthCount, all: stats.totalCount };
+  const labelMap  = { today: 'OS Enviadas Hoje', week: 'OS — 7 dias', month: 'OS — Este mês', all: 'Total Geral' };
+  document.getElementById('kpiPeriod').textContent      = periodMap[currentPeriod] ?? '–';
+  document.getElementById('kpiPeriodLabel').textContent = labelMap[currentPeriod];
+  document.getElementById('kpiMonth').textContent  = stats.monthCount;
+  document.getElementById('kpiTotal').textContent  = stats.totalCount;
+  document.getElementById('kpiErrors').textContent = stats.errors;
+  document.getElementById('kpiWeek').textContent   = stats.weekCount;
+  document.getElementById('kpiHost').textContent   = hostname;
+  document.getElementById('kpiIP').textContent     = ips[0] ? `http://${ips[0]}:8002` : 'localhost:8002';
+
+  // Recent table
+  const tbody = document.getElementById('recentBody');
+  const filtered = filterByPeriod(recent, currentPeriod);
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><span class="empty-icon">📭</span><div class="empty-text">Nenhum envio no período</div></div></td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(s => `
+      <tr>
+        <td><span class="ts">${s.ts}</span></td>
+        <td><span class="sent-count">+${s.sent}${s.novas || s.alteradas ? ` <span style="font-size:11px;color:var(--muted)">(${s.novas} n / ${s.alteradas} a)</span>` : ''}</span></td>
+        <td><span class="cod-ven">#${s.lastCod}</span></td>
+        <td>${s.ok ? '<span class="badge badge-green">✓ OK</span>' : '<span class="badge badge-red">✗ Erro</span>'}</td>
+      </tr>`).join('');
+  }
+
+  // Errors
+  const errDiv = document.getElementById('errList');
+  document.getElementById('errCount').textContent = errors.length;
+  if (errors.length === 0) {
+    errDiv.innerHTML = `<div class="empty"><span class="empty-icon">✅</span><div class="empty-text">Nenhum erro registrado</div></div>`;
+  } else {
+    errDiv.innerHTML = errors.slice(0, 8).map(e => `
+      <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+        <div class="ts" style="margin-bottom:4px">${e.ts}</div>
+        <div class="err-text">${escHtml(e.error || 'Erro desconhecido')}</div>
+      </div>`).join('');
+  }
+
+  // Downloads table
+  const downTbody = document.getElementById('downloadBody');
+  const filteredDownloads = filterByPeriod(downloads || [], currentPeriod);
+  if (filteredDownloads.length === 0) {
+    downTbody.innerHTML = `<tr><td colspan="4"><div class="empty"><span class="empty-icon">📥</span><div class="empty-text">Nenhuma OS importada da Web no período</div></div></td></tr>`;
+  } else {
+    downTbody.innerHTML = filteredDownloads.map(d => `
+      <tr>
+        <td><span class="ts">${d.ts}</span></td>
+        <td><span class="badge badge-blue" style="font-family:monospace; font-size:12px; letter-spacing:0.5px;">${d.placa}</span></td>
+        <td>${escHtml(d.cliente)}</td>
+        <td><span class="cod-ven">#${d.cod_ven}</span></td>
+      </tr>`).join('');
+  }
+
+  // Update tabs
+  setDashboardTab(currentDashboardTab);
+
+  // Network URLs para config
+  renderNetworkUrls(hostname, ips);
+}
+
+function setDashboardTab(tab) {
+  currentDashboardTab = tab;
+  const btnEnviadas = document.getElementById('dash-tab-enviadas');
+  const btnRecebidas = document.getElementById('dash-tab-recebidas');
+  
+  if (!btnEnviadas || !btnRecebidas) return;
+  
+  if (tab === 'enviadas') {
+    btnEnviadas.style.borderBottomColor = 'var(--blue)';
+    btnEnviadas.style.color = '#fff';
+    btnEnviadas.style.fontWeight = '700';
+    
+    btnRecebidas.style.borderBottomColor = 'transparent';
+    btnRecebidas.style.color = 'var(--muted2)';
+    btnRecebidas.style.fontWeight = '600';
+    
+    document.getElementById('dash-content-enviadas').style.display = 'block';
+    document.getElementById('dash-content-recebidas').style.display = 'none';
+    
+    const recent = statusData ? (statusData.recent || []) : [];
+    const filtered = filterByPeriod(recent, currentPeriod);
+    document.getElementById('activityCount').textContent = filtered.length;
+    document.getElementById('activityCount').className = 'badge badge-blue';
+  } else {
+    btnRecebidas.style.borderBottomColor = 'var(--blue)';
+    btnRecebidas.style.color = '#fff';
+    btnRecebidas.style.fontWeight = '700';
+    
+    btnEnviadas.style.borderBottomColor = 'transparent';
+    btnEnviadas.style.color = 'var(--muted2)';
+    btnEnviadas.style.fontWeight = '600';
+    
+    document.getElementById('dash-content-enviadas').style.display = 'none';
+    document.getElementById('dash-content-recebidas').style.display = 'block';
+    
+    const downloads = statusData ? (statusData.downloads || []) : [];
+    const filteredDownloads = filterByPeriod(downloads, currentPeriod);
+    document.getElementById('activityCount').textContent = filteredDownloads.length;
+    document.getElementById('activityCount').className = 'badge badge-green';
+  }
+}
+
+function renderOSRecebidas() {
+  if (!statusData) return;
+  const period = document.getElementById('osRecebidasFilter')?.value || 'today';
+  const filtered = filterByPeriod(statusData.downloads || [], period);
+  document.getElementById('osRecebidasBadge').textContent = filtered.length + ' OSs';
+  const tbody = document.getElementById('osRecebidasBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><span class="empty-icon">📭</span><div class="empty-text">Nenhuma OS recebida no período selecionado</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(d => `
+    <tr>
+      <td><span class="ts">${d.ts}</span></td>
+      <td><span class="badge badge-blue" style="font-family:monospace; font-size:12px; letter-spacing:0.5px;">${d.placa}</span></td>
+      <td>${escHtml(d.cliente)}</td>
+      <td><span class="cod-ven">#${d.cod_ven}</span></td>
+    </tr>`).join('');
+}
+
+function filterByPeriod(arr, period) {
+  const now = new Date();
+  let cutoff;
+  if (period === 'today')  cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  else if (period === 'week')  { cutoff = new Date(now); cutoff.setDate(now.getDate() - 7); }
+  else if (period === 'month') cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
+  else cutoff = new Date(0);
+  return arr.filter(s => new Date(s.ts.replace(' ', 'T')) >= cutoff);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PERÍODO
+// ─────────────────────────────────────────────────────────────────────────────
+function setPeriod(p) {
+  currentPeriod = p;
+  ['today','week','month','all'].forEach(x => document.getElementById('p-'+x).classList.toggle('active', x === p));
+  renderDashboard();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// OS VIEW
+// ─────────────────────────────────────────────────────────────────────────────
+function renderOS() {
+  if (!statusData) return;
+  const period = document.getElementById('osFilter')?.value || 'today';
+  const filtered = filterByPeriod(statusData.recent, period);
+  document.getElementById('osCount').textContent = filtered.length + ' envios';
+  const tbody = document.getElementById('osBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><span class="empty-icon">📭</span><div class="empty-text">Nenhum envio no período selecionado</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(s => `
+    <tr>
+      <td><span class="ts">${s.ts}</span></td>
+      <td><span class="sent-count">+${s.sent}${s.novas || s.alteradas ? ` <span style="font-size:11px;color:var(--muted)">(${s.novas} novas / ${s.alteradas} alteradas)</span>` : ''}</span></td>
+      <td><span class="cod-ven">#${s.lastCod}</span></td>
+      <td>${s.ok ? '<span class="badge badge-green">✓ Sucesso</span>' : '<span class="badge badge-red">✗ Falhou</span>'}</td>
+      <td><span class="err-text">${escHtml(s.error || '–')}</span></td>
+    </tr>`).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOGS VIEW
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadLogs() {
+  const n = document.getElementById('logLines')?.value || 100;
+  const term = document.getElementById('logTerminal');
+  try {
+    const r = await apiFetch('/api/logs?n=' + n);
+    const data = await r.json();
+    const lines = data.lines;
+    document.getElementById('logCount').textContent = lines.length + ' linhas';
+    term.innerHTML = lines.map(l => colorLog(l)).join('\n');
+    scrollLogsBottom();
+  } catch {
+    term.textContent = 'Erro ao carregar logs.';
+  }
+}
+
+function colorLog(line) {
+  const safe = escHtml(line);
+  if (safe.includes('Erro') || safe.includes('HTTP ') || safe.includes('FAIL') || safe.includes('✗')) return `<span class="log-err">${safe}</span>`;
+  if (safe.includes('Concluído') || safe.includes('✓') || safe.includes('OK')) return `<span class="log-ok">${safe}</span>`;
+  if (safe.includes('Iniciando') || safe.includes('Total')) return `<span class="log-info">${safe}</span>`;
+  return `<span style="color:#94a3b8">${safe}</span>`;
+}
+
+function scrollLogsBottom() {
+  const t = document.getElementById('logTerminal');
+  if (t) t.scrollTop = t.scrollHeight;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadConfig() {
+  try {
+    const r = await apiFetch('/api/config');
+    const cfg = await r.json();
+    document.getElementById('cfgDbPath').value   = cfg.db_path   || '';
+    document.getElementById('cfgDbUser').value   = cfg.db_user   || 'SYSDBA';
+    document.getElementById('cfgDbPass').value   = cfg.db_pass   || '';
+    document.getElementById('cfgApiUrl').value   = cfg.api_url   || '';
+    document.getElementById('cfgApiKey').value   = cfg.api_key   || '';
+    document.getElementById('cfgTenantId').value = cfg.tenant_id || 1;
+    document.getElementById('cfgSyncInterval').value = cfg.sync_interval || 2;
+  } catch { toast('Erro ao carregar configurações', 'red'); }
+}
+
+async function saveConfig() {
+  const cfg = {
+    api_url:   document.getElementById('cfgApiUrl').value.trim(),
+    api_key:   document.getElementById('cfgApiKey').value.trim(),
+    tenant_id: parseInt(document.getElementById('cfgTenantId').value) || 1,
+    sync_interval: parseInt(document.getElementById('cfgSyncInterval').value) || 2,
+    db_path:   document.getElementById('cfgDbPath').value.trim(),
+    db_user:   document.getElementById('cfgDbUser').value.trim(),
+    db_pass:   document.getElementById('cfgDbPass').value.trim(),
+  };
+  try {
+    const r = await apiFetch('/api/config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(cfg) });
+    const d = await r.json();
+    if (d.ok) { toast('Configurações salvas!', 'green'); document.getElementById('configMsg').textContent = '✓ Salvo'; setTimeout(() => document.getElementById('configMsg').textContent = '', 3000); }
+    else toast('Erro ao salvar: ' + JSON.stringify(d), 'red');
+  } catch { toast('Erro de rede', 'red'); }
+}
+
+function renderNetworkUrls(hostname, ips) {
+  const div = document.getElementById('networkUrls');
+  if (!div) return;
+  const items = [
+    { label: 'Local', url: `http://localhost:8002` },
+    { label: 'Nome do PC', url: `http://${hostname}:8002` },
+    ...ips.map(ip => ({ label: 'IP: ' + ip, url: `http://${ip}:8002` })),
+  ];
+  div.innerHTML = items.map(i => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
+      <span style="font-size:12px;color:var(--muted);width:90px;font-weight:600">${i.label}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--blue)">${i.url}</span>
+      <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText('${i.url}').then(()=>toast('Copiado!','blue'))">📋</button>
+    </div>`).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ── PAUSE STATE ────────────────────────────────────────────────────────────
+let pauseCountdownTimer = null;
+let selectedDurMinutes  = 60; // padrão 1h
+let pauseTabActive      = 'temp';
+
+function renderPauseState(pause) {
+  const banner    = document.getElementById('pauseBanner');
+  const btnSync   = document.getElementById('btnSync');
+  const btnPause  = document.getElementById('btnPause');
+
+  if (!pause || !pause.paused) {
+    banner.classList.remove('visible');
+    if (btnPause) { btnPause.innerHTML = '⏸ Pausar'; btnPause.onclick = openPauseModal; btnPause.className = 'btn btn-yellow'; }
+    if (btnSync)  btnSync.disabled = false;
+    if (pauseCountdownTimer) { clearInterval(pauseCountdownTimer); pauseCountdownTimer = null; }
+    return;
+  }
+
+  // Paused
+  banner.classList.add('visible');
+  if (btnPause) { btnPause.innerHTML = '▶ Retomar'; btnPause.onclick = resumeSync; btnPause.className = 'btn btn-success'; }
+  if (btnSync)  btnSync.disabled = true;
+
+  const paused_at = new Date(pause.paused_at);
+  const until     = pause.until ? new Date(pause.until) : null;
+
+  document.getElementById('pauseTitle').textContent = until ? 'Sincronização Pausada Temporariamente' : 'Sincronização Pausada Indefinidamente';
+  const fmt = d => d.toLocaleString('pt-BR');
+  document.getElementById('pauseDetail').textContent = until
+    ? `Pausado às ${fmt(paused_at)} · Retorna em ${fmt(until)}`
+    : `Pausado às ${fmt(paused_at)} · Retoma manualmente`;
+
+  // Countdown
+  if (pauseCountdownTimer) clearInterval(pauseCountdownTimer);
+  function updateCountdown() {
+    const cd = document.getElementById('pauseCountdown');
+    if (!until) { cd.textContent = '∞'; return; }
+    const diff = Math.max(0, until - Date.now());
+    if (diff === 0) { cd.textContent = '00:00'; loadStatus(); return; }
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    cd.textContent = h > 0
+      ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+      : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  updateCountdown();
+  pauseCountdownTimer = setInterval(updateCountdown, 1000);
+}
+
+// Modal pause
+function openPauseModal()  {
+  selectedDurMinutes = 60;
+  switchPauseTab('temp');
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+  // Marcar 1h como selecionado por padrão
+  const durBtns = document.querySelectorAll('.dur-btn');
+  if (durBtns[1]) durBtns[1].classList.add('selected');
+  document.getElementById('customDurRow').style.display = 'none';
+  document.getElementById('pauseModal').classList.add('open');
+}
+function closePauseModal() { document.getElementById('pauseModal').classList.remove('open'); }
+
+function switchPauseTab(tab) {
+  pauseTabActive = tab;
+  ['temp','indef'].forEach(t => {
+    document.getElementById('ptab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('pcontent-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+function selectDur(el, min) {
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  if (min === 0) {
+    document.getElementById('customDurRow').style.display = 'flex';
+    selectedDurMinutes = null;
+  } else {
+    document.getElementById('customDurRow').style.display = 'none';
+    selectedDurMinutes = min;
+  }
+}
+
+async function confirmPause() {
+  let minutes = null;
+  if (pauseTabActive === 'temp') {
+    if (selectedDurMinutes === null) {
+      minutes = parseInt(document.getElementById('customMinutes').value);
+      if (!minutes || minutes < 1) { toast('Informe um tempo válido.', 'yellow'); return; }
+    } else {
+      minutes = selectedDurMinutes;
+    }
+  }
+  // minutes === null → indefinido
+  try {
+    const r = await apiFetch('/api/pause', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ minutes }) });
+    const d = await r.json();
+    if (d.ok) {
+      const msg = minutes ? `Pausado por ${minutes >= 60 ? (minutes/60)+'h' : minutes+'min'}` : 'Pausado indefinidamente';
+      toast('⏸ ' + msg, 'yellow');
+      closePauseModal();
+      renderPauseState(d.pause);
+    }
+  } catch(e) { toast('Erro ao pausar: ' + e.message, 'red'); }
+}
+
+async function resumeSync() {
+  try {
+    const r = await apiFetch('/api/resume', { method:'POST' });
+    const d = await r.json();
+    if (d.ok) {
+      toast('▶ Sincronização retomada!', 'green');
+      renderPauseState({ paused: false });
+      await loadStatus();
+    }
+  } catch { toast('Erro ao retomar', 'red'); }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FORCE SYNC
+// ─────────────────────────────────────────────────────────────────────────────
+async function forcSync() {
+  const btn  = document.getElementById('btnSync');
+  const icon = document.getElementById('syncIcon');
+  btn.disabled = true;
+  icon.innerHTML = '<span class="spinner"></span>';
+  document.getElementById('syncStatus').textContent = 'Sincronizando...';
+  try {
+    const r = await apiFetch('/api/sync', { method: 'POST' });
+    const d = await r.json();
+    if (d.running) {
+      toast('Já há uma sincronização em andamento.', 'yellow');
+    } else if (d.code === 0) {
+      toast('✅ Sincronização concluída com sucesso!', 'green');
+    } else {
+      toast('⚠️ Sync finalizado com código ' + d.code, 'red');
+    }
+    await loadStatus();
+  } catch { toast('Erro ao comunicar com o servidor', 'red'); }
+  finally {
+    btn.disabled = false;
+    icon.textContent = '⚡';
+    document.getElementById('syncStatus').textContent = '';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RESET MODAL
+// ─────────────────────────────────────────────────────────────────────────────
+function openResetModal()  { document.getElementById('resetModal').classList.add('open'); }
+function closeResetModal() { document.getElementById('resetModal').classList.remove('open'); }
+
+async function confirmReset() {
+  const cod = parseInt(document.getElementById('resetCodVen').value) || 0;
+  try {
+    const r = await apiFetch('/api/reset', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ cod_ven: cod }) });
+    const d = await r.json();
+    if (d.ok) { toast('Estado resetado! Próximo sync reenviará a partir de COD #' + cod, 'green'); closeResetModal(); loadStatus(); }
+  } catch { toast('Erro ao resetar', 'red'); }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────────────────────────────────────
+function toast(msg, type = 'blue') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icons = { green: '✅', red: '🔴', blue: 'ℹ️', yellow: '⚠️' };
+  el.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${escHtml(msg)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.style.opacity = '0', 3500);
+  setTimeout(() => el.remove(), 3800);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUTO REFRESH (a cada 30s)
+// ─────────────────────────────────────────────────────────────────────────────
+function startAutoRefresh() {
+  autoRefreshTimer = setInterval(() => {
+    const active = document.querySelector('.view.active');
+    if (active && active.id === 'view-dashboard') loadStatus();
+    if (active && active.id === 'view-logs') loadLogs();
+    document.getElementById('sidebarTime').textContent = new Date().toLocaleString('pt-BR');
+  }, 30000);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+loadStatus();
+startAutoRefresh();
+
+// Fechar modal clicando fora
+document.getElementById('resetModal').addEventListener('click', function(e) {
+  if (e.target === this) closeResetModal();
+});
+</script>
+</body>
+</html>

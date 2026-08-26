@@ -1,0 +1,41 @@
+# Uploads & User data
+web/public/uploads/*
+!web/public/uploads/.gitkeep
+web/uploads/*
+!web/uploads/.gitkeep
+*.sqlite
+*.sqlite3
+*.FDB
+*.fdb
+
+# Backups & Archives
+*.zip
+*.tar.gz
+*.bak*
+*.bak
+*.backup
+
+# Logs & Locks
+*.log
+*.txt
+*.lock
+/tmp/*
+
+# SSL & Secrets
+certbot/conf/live/
+certbot/conf/archive/
+certbot/conf/renewal/
+.env
+
+# Migration & Scratch patches
+fix_*.py
+add_*.py
+diag_*.py
+patch_*.py
+move_*.py
+test_*.php
+test_*.py
+check_*.php
+analyze_*.php
+inspect_*.php
+*.bat
